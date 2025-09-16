@@ -226,27 +226,33 @@ function CollegeStudyHubContent() {
     }
     
     return (
-      <Tabs defaultValue="notes" value={activeStudyTab} onValueChange={handleTabChange} className="w-full flex-1 flex flex-col min-h-0">
-        <TabsList className="grid w-full grid-cols-2 mb-4 sm:mb-6 mx-auto md:max-w-sm sticky top-[calc(theme(spacing.16)_+_1px)] sm:top-0 z-10 bg-background/80 backdrop-blur-sm py-1.5">
-          <TabsTrigger value="notes" className="py-2.5 text-sm sm:text-base"><BookOpenText className="mr-1.5 sm:mr-2 h-4 w-4"/>{t('studyHub.tabs.notes')}</TabsTrigger>
-          <TabsTrigger value="quiz" className="py-2.5 text-sm sm:text-base"><Brain className="mr-1.5 sm:mr-2 h-4 w-4"/>{t('studyHub.tabs.quiz')}</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="notes" className="flex-1 mt-0 p-0 outline-none ring-0 flex flex-col min-h-0">
-          {notesData?.notesOutput?.notes ? <NotesView notesContent={notesData.notesOutput.notes} topic={activeTopic} /> : <ErrorDisplay error={t('studyHub.notes.unavailable')} onRetry={handleRefreshContent} contentType={t('studyHub.tabs.notes')} />}
-        </TabsContent>
-        
-        <TabsContent value="quiz" className="flex-1 mt-0 p-0 outline-none ring-0 flex flex-col min-h-0">
-          {notesData?.quizOutput?.questions ? <QuizView questions={notesData.quizOutput.questions} topic={activeTopic} difficulty="medium" /> : <ErrorDisplay error={t('studyHub.quiz.unavailable')} onRetry={handleRefreshContent} contentType={t('studyHub.tabs.quiz')} />}
-        </TabsContent>
-      </Tabs>
+      <Card className="w-full max-w-4xl mx-auto flex-1 flex flex-col">
+        <Tabs defaultValue="notes" value={activeStudyTab} onValueChange={handleTabChange} className="w-full flex-1 flex flex-col min-h-0">
+          <CardHeader>
+            <TabsList className="grid w-full grid-cols-2 mx-auto md:max-w-sm sticky top-[calc(theme(spacing.16)_+_1px)] sm:top-0 z-10 bg-background/80 backdrop-blur-sm py-1.5 h-auto">
+              <TabsTrigger value="notes" className="py-2.5 text-sm sm:text-base"><BookOpenText className="mr-1.5 sm:mr-2 h-4 w-4"/>{t('studyHub.tabs.notes')}</TabsTrigger>
+              <TabsTrigger value="quiz" className="py-2.5 text-sm sm:text-base"><Brain className="mr-1.5 sm:mr-2 h-4 w-4"/>{t('studyHub.tabs.quiz')}</TabsTrigger>
+            </TabsList>
+          </CardHeader>
+          
+          <CardContent className="flex-1 flex flex-col min-h-0">
+            <TabsContent value="notes" className="flex-1 flex flex-col min-h-0 mt-0">
+              {notesData?.notesOutput?.notes ? <NotesView notesContent={notesData.notesOutput.notes} topic={activeTopic} /> : <ErrorDisplay error={t('studyHub.notes.unavailable')} onRetry={handleRefreshContent} contentType={t('studyHub.tabs.notes')} />}
+            </TabsContent>
+            
+            <TabsContent value="quiz" className="flex-1 flex flex-col min-h-0 mt-0">
+              {notesData?.quizOutput?.questions ? <QuizView questions={notesData.quizOutput.questions} topic={activeTopic} difficulty="medium" /> : <ErrorDisplay error={t('studyHub.quiz.unavailable')} onRetry={handleRefreshContent} contentType={t('studyHub.tabs.quiz')} />}
+            </TabsContent>
+          </CardContent>
+        </Tabs>
+      </Card>
     );
   }
 
   return (
-    <div className="container mx-auto max-w-5xl px-2 py-6 sm:px-4 sm:py-8 flex flex-col flex-1 min-h-0">
+    <div className="w-full mx-auto py-6 sm:py-8 flex flex-col flex-1 min-h-0">
       {activeTopic && isReady ? (
-        <div className="flex flex-col sm:flex-row justify-between items-center mb-4 sm:mb-6 gap-2 flex-shrink-0">
+        <div className="flex flex-col sm:flex-row justify-between items-center mb-4 sm:mb-6 gap-2 flex-shrink-0 px-2 sm:px-0 max-w-4xl mx-auto w-full">
           <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-center sm:text-left truncate max-w-xl">
             {t('studyHub.titleForTopic', { topic: activeTopic })}
           </h1>
@@ -266,7 +272,7 @@ export default function CollegeStudyPage() {
   const { t, isReady } = useTranslation();
   return (
     <Suspense fallback={
-      <div className="container mx-auto max-w-5xl px-4 py-8 flex flex-col items-center justify-center min-h-[calc(100vh-10rem)]">
+      <div className="flex min-h-[calc(100vh-10rem)] w-full flex-col items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
         <p className="mt-4 text-muted-foreground">{isReady ? t('studyHub.loading.title') : 'Loading...'}</p>
       </div>
@@ -275,3 +281,5 @@ export default function CollegeStudyPage() {
     </Suspense>
   );
 }
+
+    
