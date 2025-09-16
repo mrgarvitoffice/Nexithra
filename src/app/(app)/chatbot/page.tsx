@@ -38,7 +38,7 @@ const TYPING_INDICATOR_ID = 'typing-indicator';
 type ChatbotCharacter = 'gojo' | 'helper' | 'coder';
 
 export default function ChatbotPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [messages, setMessages] = useState<ChatMessageType[]>([]);
   const [isAiResponding, setIsAiResponding] = useState(false);
@@ -46,7 +46,7 @@ export default function ChatbotPage() {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const { playSound: playClickSound } = useSound('/sounds/ting.mp3', { priority: 'incidental' });
-  const { t, isReady } = useTranslation();
+  const { t, isReady: i18nReady } = useTranslation();
   const { appLanguage, userGoal } = useSettings();
   const { activeArcadeTab, setActiveArcadeTab, dialogToOpen, setDialogToOpen } = useAssistant();
   const [isArcadeDialogOpen, setIsArcadeDialogOpen] = useState(false);
@@ -82,7 +82,7 @@ export default function ChatbotPage() {
 
   useEffect(() => {
     // This effect runs when the selected character or user status changes.
-    if (!isReady || user?.isAnonymous) {
+    if (!i18nReady || user?.isAnonymous) {
       if (user?.isAnonymous) setMessages([]);
       cancelTTS();
       return; // Do not proceed for guests or if translations are not ready
@@ -108,7 +108,7 @@ export default function ChatbotPage() {
     }
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCharacter, user, isReady]);
+  }, [selectedCharacter, user, i18nReady]);
 
 
   useEffect(() => {
@@ -422,7 +422,7 @@ export default function ChatbotPage() {
     </DialogContent>
   );
 
-  if (!isReady) {
+  if (authLoading || !i18nReady) {
      return (
       <div className="flex min-h-[calc(100vh-12rem)] w-full flex-col items-center justify-center bg-background/95">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />

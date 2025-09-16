@@ -70,7 +70,7 @@ interface CustomTestState {
 }
 
 export default function CustomTestPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const searchParams = useSearchParams();
   const [testState, setTestState] = useState<CustomTestState | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -85,7 +85,7 @@ export default function CustomTestPage() {
   const notesFileRef = useRef<HTMLInputElement>(null);
   const generationTriggeredRef = useRef(false);
 
-  const { t, isReady } = useTranslation();
+  const { t, isReady: i18nReady } = useTranslation();
   const { toast } = useToast();
   const { playSound: playCorrectSound } = useSound('/sounds/correct-answer.mp3', { priority: 'essential' });
   const { playSound: playIncorrectSound } = useSound('/sounds/incorrect-answer.mp3', { priority: 'essential' });
@@ -212,7 +212,7 @@ export default function CustomTestPage() {
   };
   
   useEffect(() => {
-    if (!isReady || pageTitleSpokenRef.current) return;
+    if (!i18nReady || pageTitleSpokenRef.current) return;
     const timer = setTimeout(() => {
       if (!testState && !isLoading) {
         speak(t('customTest.pageTitle'), { priority: 'optional' });
@@ -220,7 +220,7 @@ export default function CustomTestPage() {
       }
     }, 500);
     return () => clearTimeout(timer);
-  }, [speak, testState, isLoading, t, isReady]);
+  }, [speak, testState, isLoading, t, i18nReady]);
 
   useEffect(() => { if (isLoading) speak(t('customTest.generate.speak.creating'), { priority: 'optional' }); }, [isLoading, speak, t]);
 
@@ -592,7 +592,7 @@ export default function CustomTestPage() {
     }
   };
 
-  if (!isReady) {
+  if (authLoading || !i18nReady) {
     return (
       <div className="flex min-h-[calc(100vh-12rem)] w-full flex-col items-center justify-center bg-background/95">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
@@ -825,7 +825,7 @@ export default function CustomTestPage() {
                   <CardHeader className="pb-3 pt-4 px-4"><CardTitle className="text-base flex items-start gap-2">{q.isCorrect ? <CheckCircle className="w-5 h-5 text-green-600 shrink-0 mt-0.5" /> : (q.userAnswer !== undefined && q.userAnswer.trim() !== "") ? <XCircle className="w-5 h-5 text-destructive shrink-0 mt-0.5" /> : <HelpCircle className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" />}<span className="font-normal text-sm text-muted-foreground mr-1">{t('customTest.results.questionPrefix', { index: index + 1 })}:</span><ReactMarkdown className="prose prose-sm dark:prose-invert max-w-none inline leading-tight">{q.question}</ReactMarkdown></CardTitle></CardHeader>
                   <CardContent className="text-sm space-y-1 px-4 pb-4">
                     <p>{t('customTest.results.yourAnswer', { answer: '' })} <span className="font-medium">{q.userAnswer || t('customTest.results.notAnswered')}</span></p>
-                    {!q.isCorrect && <p>{t('customTest.results.correctAnswer', { answer: '' })} <span className="font-medium text-green-600 dark:text-green-500">{q.answer}</span></p>}
+                    {!q.isCorrect && <p>{t('customTest.results.correctAnswer', { answer: '' })} <span className="font-medium text-green-700 dark:text-green-500">{q.answer}</span></p>}
                     {q.explanation && (<Alert variant="default" className="mt-2 bg-accent/10 border-accent/30 p-3"><Lightbulb className="h-4 w-4 text-accent-foreground/80" /><AlertTitle className="text-xs font-semibold">{t('customTest.results.explanation')}</AlertTitle><AlertDescription className="prose prose-xs dark:prose-invert max-w-none text-muted-foreground"><ReactMarkdown>{q.explanation}</ReactMarkdown></AlertDescription></Alert>)}
                   </CardContent>
                 </Card>

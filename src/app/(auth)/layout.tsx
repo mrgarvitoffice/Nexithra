@@ -1,11 +1,11 @@
+
+"use client";
 /**
  * @fileoverview Layout for the authentication pages (e.g., sign-in, sign-up).
  * This component ensures that users who are already fully authenticated (i.e., not guests)
  * are redirected to the main application dashboard, preventing them from seeing login or
  * registration forms unnecessarily.
  */
-
-"use client";
 
 import type { ReactNode } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -24,10 +24,10 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     // If auth state is determined and a permanent (non-anonymous) user exists,
     // they should be on the main app, not the auth pages.
-    if (!authLoading && user && !user.isAnonymous) {
+    if (!isLoading && user && !user.isAnonymous) {
       router.replace('/dashboard');
     }
-  }, [user, authLoading, router]);
+  }, [user, isLoading, router]);
 
   // While loading auth/i18n, or if a permanent user exists and is about to be redirected, show a loader.
   if (isLoading || (user && !user.isAnonymous)) {

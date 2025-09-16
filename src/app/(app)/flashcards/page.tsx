@@ -503,8 +503,16 @@ function PdfAudioSummarizer() {
 
 
 export default function AudioFactoryPage() {
-  const { user } = useAuth();
-  const { t } = useTranslation();
+  const { user, loading: authLoading } = useAuth();
+  const { t, isReady: i18nReady } = useTranslation();
+  
+  if (authLoading || !i18nReady) {
+    return (
+      <div className="flex min-h-[calc(100vh-12rem)] w-full flex-col items-center justify-center bg-background/95">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   if (user?.isAnonymous) {
     return (

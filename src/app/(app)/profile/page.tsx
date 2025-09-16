@@ -16,6 +16,8 @@ import { Mail, KeyRound, LogOut, CheckCircle, Brain, User, MessageSquareText, Lo
 import { useRouter } from 'next/navigation';
 import { GoalSelectionDialog } from '@/components/features/auth/GoalSelectionDialog';
 import { GOAL_CARDS_DATA } from '@/lib/constants';
+import { GuestLock } from '@/components/features/auth/GuestLock';
+
 
 const DailyQuestItem = ({ isCompleted, text }: { isCompleted: boolean; text: string }) => (
     <div className={cn("flex items-center gap-3 p-3 bg-muted/50 rounded-md", isCompleted && "text-muted-foreground line-through")}>
@@ -31,19 +33,30 @@ const DailyQuestItem = ({ isCompleted, text }: { isCompleted: boolean; text: str
 );
 
 export default function ProfilePage() {
-  const { user, signOutUser } = useAuth();
+  const { user, signOutUser, loading: authLoading } = useAuth();
   const { quests } = useQuests();
-  const { t, isReady } = useTranslation();
+  const { t, isReady: i18nReady } = useTranslation();
   const { userGoal } = useSettings();
   const router = useRouter();
   const [isGoalDialogOpen, setIsGoalDialogOpen] = useState(false);
 
-  if (!user) {
+  const isLoading = authLoading || !i18nReady;
+
+  if (isLoading) {
     return (
       <div className="flex min-h-[calc(100vh-12rem)] w-full flex-col items-center justify-center bg-background/95">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
       </div>
     );
+  }
+
+  if (!user) {
+    // This case should ideally not be hit if auth routing is correct, but it's a safeguard.
+    return <GuestLock featureName="Profile" featureDescription="View your profile and track progress." Icon={User} />;
+  }
+  
+  if (user.isAnonymous) {
+     return <GuestLock featureName="Profile" featureDescription="View your profile and track progress." Icon={User} />;
   }
 
   const userDisplayName = user.displayName || user.email?.split('@')[0] || "User";

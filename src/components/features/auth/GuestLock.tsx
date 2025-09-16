@@ -8,13 +8,17 @@ import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 
 interface GuestLockProps {
-  featureName: string; // This is a translation key, e.g., 'guestLock.features.arcade'.
-  featureDescription: string; // This is a translation key, e.g., 'guestLock.features.arcadeDesc'.
+  featureName: string; // This can be a translation key OR a direct string
+  featureDescription: string; // This can be a translation key OR a direct string
   Icon: LucideIcon;
 }
 
 export function GuestLock({ featureName, featureDescription, Icon }: GuestLockProps) {
   const { t } = useTranslation();
+
+  // A simple check to see if the provided name/description is likely a translation key
+  const isFeatureNameKey = featureName.includes('.');
+  const isFeatureDescKey = featureDescription.includes('.');
 
   return (
     <div className="flex items-center justify-center h-full min-h-[calc(100vh-12rem)]">
@@ -23,9 +27,9 @@ export function GuestLock({ featureName, featureDescription, Icon }: GuestLockPr
             <div className="flex items-center justify-center mb-4">
                 <Icon className="h-12 w-12 text-primary" />
             </div>
-            <CardTitle className="text-2xl font-bold text-primary">{t('guestLock.unlockFeature', { featureName: t(featureName) })}</CardTitle>
+            <CardTitle className="text-2xl font-bold text-primary">{t('guestLock.unlockFeature', { featureName: isFeatureNameKey ? t(featureName) : featureName })}</CardTitle>
             <CardDescription className="text-muted-foreground">
-              {t(featureDescription)}
+              {isFeatureDescKey ? t(featureDescription) : featureDescription}
             </CardDescription>
         </CardHeader>
         <CardContent>
