@@ -1,3 +1,4 @@
+
 "use client";
 /**
  * @fileoverview Root layout for the entire application.
@@ -12,6 +13,7 @@ import { TopProgressBar } from '@/components/layout/TopProgressBar';
 import { Suspense, type ReactNode } from 'react';
 import DynamicBackground from '@/components/layout/DynamicBackground';
 import { AppProviders } from '@/components/providers/AppProviders';
+import Terminal from '@/components/features/assistant/Terminal';
 
 // Initialize Orbitron font with a CSS variable for easy use in Tailwind.
 const orbitron = Orbitron({
@@ -41,6 +43,7 @@ export default function RootLayout({
           </Suspense>
           {children}
           <Toaster />
+          <Terminal />
         </AppProviders>
       </body>
     </html>

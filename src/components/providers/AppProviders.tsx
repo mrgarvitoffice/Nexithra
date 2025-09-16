@@ -9,7 +9,6 @@ import { QuestProvider } from '@/contexts/QuestContext';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { AssistantProvider } from '@/contexts/AssistantContext';
 import { useState, type ReactNode } from 'react';
-import Terminal from '@/components/features/assistant/Terminal';
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
@@ -23,7 +22,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
               <AssistantProvider>
                 <SidebarProvider>
                   {children}
-                  <Terminal />
                 </SidebarProvider>
               </AssistantProvider>
             </QuestProvider>
