@@ -13,6 +13,7 @@
 
 import {aiForQuizzes} from '@/ai/genkit';
 import {z} from 'zod';
+import { Part, definePrompt } from 'genkit/ai';
 
 const FlashcardSchema = z.object({
   term: z.string().describe('The key term, concept, or question for the flashcard front.'),
@@ -36,33 +37,36 @@ const GenerateFlashcardsOutputSchema = z.object({
 });
 export type GenerateFlashcardsOutput = z.infer<typeof GenerateFlashcardsOutputSchema>;
 
-const generateFlashcardsPrompt = aiForQuizzes.definePrompt({
+const generateFlashcardsPrompt = definePrompt({
   name: 'generateFlashcardsPrompt',
   model: 'googleai/gemini-2.5-flash-lite-vision',
-  input: {schema: GenerateFlashcardsInputSchema},
   output: {schema: GenerateFlashcardsOutputSchema},
-  prompt: `You are an expert multilingual educator specializing in creating study materials.
-Your primary task is to generate a list of {{numFlashcards}} flashcards based on the provided topic.
+  prompt: (input: GenerateFlashcardsInput) => {
+    const mainPromptText = `You are an expert multilingual educator specializing in creating study materials.
+Your primary task is to generate a list of ${input.numFlashcards} flashcards based on the provided topic.
 
 **CRITICAL INSTRUCTION: LANGUAGE DETECTION & ADHERENCE**
-Your first and most important task is to meticulously analyze the user's topic: "{{{topic}}}".
+Your first and most important task is to meticulously analyze the user's topic: "${input.topic}".
 - If a specific human language is requested (e.g., "Quantum Physics in Spanish", "ハリー・ポッターのキャラクター"), you **MUST** generate both the 'term' and 'definition' for all flashcards in that exact language.
 - If the topic itself is written in a non-English script (e.g., Devanagari, Cyrillic, Kanji), you **MUST** generate the entire output in that language.
 - If no language is specified and the topic is in English, you **MUST** generate the entire output in English. This is a strict, non-negotiable rule. Do not default to any other language.
 
-{{#if image}}
-The user has also provided an image for additional context. Analyze the image and incorporate relevant information from it into the flashcards, respecting the language instruction above.
-User's Image: {{media url=image}}
-{{/if}}
-  
 Each flashcard must have a key 'term' (for the front) and its corresponding 'definition' (for the back).
 The 'term' should be a specific keyword, concept, or a short question.
 The 'definition' should be concise and clear. For more complex definitions, use 2-3 bullet points to break down the information. If the term involves a formula crucial for quick recall, include it in the definition in a clear, simple format.
 The flashcards should cover the most important vocabulary, formulas, and core concepts of the topic suitable for quick recall and study.
 
-Format the output as a JSON object with a "flashcards" array, conforming to this schema:
-{{{outputSchema}}}
-  `,
+Format the output as a JSON object with a "flashcards" array.
+`;
+
+    const promptParts: Part[] = [{ text: mainPromptText }];
+    if (input.image) {
+      promptParts.push({ text: "The user has also provided an image for additional context. Analyze the image and incorporate relevant information from it into the flashcards, respecting the language instruction above."});
+      promptParts.push({ media: { url: input.image }});
+    }
+
+    return promptParts;
+  },
   config: {
      safetySettings: [
       { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },

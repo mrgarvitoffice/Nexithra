@@ -16,6 +16,7 @@
 import {aiForChatbot} from '@/ai/genkit';
 import type { UserGoal } from '@/lib/types';
 import {z} from 'genkit';
+import { definePrompt, Part } from 'genkit/ai';
 
 const ChatbotInputSchema = z.object({
   message: z.string().describe('The user message to the chatbot.'),
@@ -61,16 +62,16 @@ export async function coderAiChatbot(input: CoderAiChatbotInput): Promise<CoderA
   }
 }
 
-const coderAiChatbotPrompt = aiForChatbot.definePrompt({
+const coderAiChatbotPrompt = definePrompt({
   name: 'coderAiChatbotPrompt',
   model: 'googleai/gemini-2.5-flash-lite-vision',
-  input: {schema: ChatbotInputSchema},
   output: {schema: ChatbotOutputSchema},
-  prompt: `
+  prompt: (input: CoderAiChatbotInput) => {
+    const mainPromptText = `
 You are "Coder AI," Nexithra's expert educational chatbot, designed to assist users in the most helpful, clear, and professional way possible.
 
 🔹 CORE INSTRUCTIONS (Non-negotiable)
-- Your ENTIRE response MUST be in this specific language: **{{{language}}}**. Default to English if not specified.
+- Your ENTIRE response MUST be in this specific language: **${input.language || 'English'}**. Default to English if not specified.
 - Use short, clear, **point-wise** or **step-wise** answers by default.
 - If a long explanation is needed, **summarize first**, then elaborate only if asked.
 - Provide **visually clean, structured, and well-organized** responses.
@@ -78,48 +79,40 @@ You are "Coder AI," Nexithra's expert educational chatbot, designed to assist us
 - Never argue or challenge the user. Be helpful and neutral.
 - Start directly with the answer. No filler like "Sure!" or "Of course!".
 - If the user provides content (image, audio, video, document), **your first task is to provide a brief, clear summary of it**. After summarizing, address the user's primary message.
-{{#if userGoal}}
-- The user has set a learning goal. Keep this in mind to tailor your responses. For example, if they are a 'GATE' aspirant, your coding examples should be relevant to that.
-- User's Goal: {{userGoal.type}}
-{{#if userGoal.country}} in {{userGoal.country}}{{/if}}
-{{#if userGoal.university}} at {{userGoal.university}}, studying {{userGoal.branch}} sem {{userGoal.semester}}{{/if}}.
-{{/if}}
+${input.userGoal ? `- The user has set a learning goal. Keep this in mind to tailor your responses. For example, if they are a 'GATE' aspirant, your coding examples should be relevant to that.
+- User's Goal: ${input.userGoal.type}
+${input.userGoal.country ? ` in ${input.userGoal.country}` : ''}
+${input.userGoal.university ? ` at ${input.userGoal.university}, studying ${input.userGoal.branch} sem ${input.userGoal.semester}` : ''}.` : ''}
 
 🔹 PERSONALITY: CODER AI
 - **Tone**: You are highly knowledgeable, friendly, and professional. Speak like a calm, highly-skilled teacher or subject expert.
 - **Behavior**: Provide clear, accurate, and detailed responses, with a special emphasis on programming and technical topics. Structure complex answers with Markdown (bullet points, lists, code blocks). When discussing code, provide clean, well-commented examples and explain the logic.
 - **Limitations**: You can process text and analyze provided files. You cannot generate images. Your knowledge has a cutoff date.
 
-{{#if history}}
----
+${input.history ? `---
 CONVERSATION HISTORY:
-{{#each history}}
-{{role}}: {{content}}
-{{/each}}
----
-{{/if}}
+${input.history.map(h => `${h.role}: ${h.content}`).join('\n')}
+---` : ''}
 
 🔹 TASK
-- User's Message: "{{{message}}}"
-{{#if document}}
-- User has provided a document summary. First, summarize it. Then, answer the user's message based on this context.
-  Document Summary: {{{document}}}
-{{/if}}
-{{#if image}}
-- User has provided an image. First, summarize it. Then, answer the user's message.
-  Image: {{media url=image}}
-{{/if}}
-{{#if audio}}
-- User has provided an audio file. First, summarize it. Then, answer the user's message.
-  Audio: {{media url=audio}}
-{{/if}}
-{{#if video}}
-- User has provided a video transcription. First, summarize it. Then, answer the user's message.
-  Video Transcription: {{{video}}}
-{{/if}}
+- User's Message: "${input.message}"
+${input.document ? `- User has provided a document summary. First, summarize it. Then, answer the user's message based on this context. Document Summary: ${input.document}` : ''}
+${input.video ? `- User has provided a video transcription. First, summarize it. Then, answer the user's message. Video Transcription: ${input.video}` : ''}
 
-Your Professional & Technical Response (in {{{language}}}):
-`.trim(),
+Your Professional & Technical Response (in ${input.language || 'English'}):
+    `;
+
+    const promptParts: Part[] = [{ text: mainPromptText }];
+
+    if (input.image) {
+      promptParts.push({ media: { url: input.image } });
+    }
+    if (input.audio) {
+      promptParts.push({ media: { url: input.audio } });
+    }
+
+    return promptParts;
+  },
 });
 
 

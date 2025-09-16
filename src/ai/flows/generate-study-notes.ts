@@ -11,6 +11,7 @@
 import {aiForNotes} from '@/ai/genkit'; 
 import {z} from 'zod';
 import { generateImageFromPrompt } from './generate-image-from-prompt';
+import { Part, definePrompt } from 'genkit/ai';
 
 const GenerateStudyNotesInputSchema = z.object({
   topic: z.string().describe('The academic topic for which to generate study notes.'),
@@ -28,14 +29,18 @@ const GenerateStudyNotesOutputSchema = z.object({
 });
 export type GenerateStudyNotesOutput = z.infer<typeof GenerateStudyNotesOutputSchema>;
 
-const generateStudyNotesPrompt = aiForNotes.definePrompt({
+const generateStudyNotesPrompt = definePrompt({
   name: 'generateStudyNotesPrompt',
   model: 'googleai/gemini-2.5-flash-lite-vision',
-  input: { schema: GenerateStudyNotesInputSchema },
   output: { format: 'text' }, // Request raw Markdown text for higher reliability
-  prompt: `You are a highly intelligent academic AI tutor. Your task is to generate top-quality, exam-focused study notes on any given topic. Your output MUST be a single, well-formatted Markdown string.
+  prompt: (input: GenerateStudyNotesInput) => {
+    const mainPromptText = `You are a highly intelligent academic AI tutor. Your task is to generate top-quality, exam-focused study notes. Your output MUST be a single, well-formatted Markdown string.
 
-**TOPIC:** {{{topic}}}
+**TOPIC:** ${input.topic}
+
+**CONTEXT:**
+${input.notes ? `- Use the following user-provided notes as the primary source material: \n---\n${input.notes}\n---` : ''}
+${input.video ? `- Use the following user-provided video transcription as context: \n---\n${input.video}\n---` : ''}
 
 **YOUR GOAL:**
 - Provide a comprehensive understanding of the topic, making it easy for anyone to learn.
@@ -79,25 +84,6 @@ A software feasibility study is conducted in the early stages of the Software De
     - Example: Is it worth spending ₹10 lakhs to build an e-learning app that may generate ₹12 lakhs?
 
 ---
-## 🧮 COST ESTIMATION IN SOFTWARE ENGINEERING
-
----
-### 🔸 Definition
-
-Cost estimation is the process of predicting the effort, duration, and cost required to develop a software project. It is used for budgeting, scheduling, and risk management.
-
----
-### 🔸 Common Cost Estimation Techniques
-
-1.  **Expert Judgment**
-    - Based on experience and intuition of domain experts
-    - ✅ Simple but subjective
-
-2.  **COCOMO (Constructive Cost Model)**
-    - A model that estimates project cost based on Lines of Code (LOC)
-    - Formula: \`Effort = a * (KLOC)^b\`
-
----
 ## 🖼 DIAGRAMS & VISUAL AID
 
 | 🧩 Topic | Description | 🌐 Preview Link |
@@ -129,7 +115,21 @@ Cost estimation is the process of predicting the effort, duration, and cost requ
 [EXAMPLE END]
 ---
 
-Now, generate the notes for the user's topic following the exact structure, spacing, and formatting shown in the example above. Use Markdown headings (#, ##, ###) to create a clear hierarchy. Ensure the output is visually rich and ready for a good student handout.`,
+Now, generate the notes for the user's topic following the exact structure, spacing, and formatting shown in the example above. Use Markdown headings (#, ##, ###) to create a clear hierarchy. Ensure the output is visually rich and ready for a good student handout.
+`;
+
+    const promptParts: Part[] = [{ text: mainPromptText }];
+    if (input.image) {
+      promptParts.push({ text: "The user has provided an image. Use it as primary context for the notes." });
+      promptParts.push({ media: { url: input.image } });
+    }
+     if (input.audio) {
+      promptParts.push({ text: "The user has provided an audio file. Use its content as context." });
+      promptParts.push({ media: { url: input.audio } });
+    }
+    
+    return promptParts;
+  },
   config: { 
     safetySettings: [
       { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },

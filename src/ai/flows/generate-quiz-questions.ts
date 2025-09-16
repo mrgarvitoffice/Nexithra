@@ -13,6 +13,7 @@
 
 import {aiForQuizzes} from '@/ai/genkit';
 import {z} from 'genkit';
+import { Part, definePrompt } from 'genkit/ai';
 
 const QuizQuestionSchema = z.object({
   question: z.string().describe('The quiz question text.'),
@@ -42,58 +43,58 @@ const GenerateQuizQuestionsOutputSchema = z.object({
 });
 export type GenerateQuizQuestionsOutput = z.infer<typeof GenerateQuizQuestionsOutputSchema>;
 
-const generateQuizQuestionsPrompt = aiForQuizzes.definePrompt({
+const generateQuizQuestionsPrompt = definePrompt({
   name: 'generateQuizQuestionsPrompt',
   model: 'googleai/gemini-2.5-flash-lite-vision',
-  input: {schema: GenerateQuizQuestionsInputSchema},
   output: {schema: GenerateQuizQuestionsOutputSchema},
-  prompt: `You are an expert multilingual quiz designer.
+  prompt: (input: GenerateQuizQuestionsInput) => {
+    const mainPromptText = `You are an expert multilingual quiz designer.
 
 **CRITICAL INSTRUCTION 1: LANGUAGE DETECTION & ADHERENCE**
-Your first and most important task is to meticulously analyze the user's topic: "{{{topic}}}".
+Your first and most important task is to meticulously analyze the user's topic: "${input.topic}".
 - If a specific human language is requested (e.g., "History of Rome in Italian", "日本の歴史"), you **MUST** generate the entire output (all questions, options, answers, and explanations) in that exact language.
 - If the topic itself is written in a non-English script (e.g., Cyrillic, Devanagari, Kanji), you **MUST** generate the entire output in that language.
 - If no language is specified and the topic is in English, you **MUST** generate the entire output in English. This is a non-negotiable rule. Do not default to any other language.
 
-Now, generate {{numQuestions}} diverse quiz questions about the topic: {{{topic}}}{{#if difficulty}} (Difficulty: {{{difficulty}}}){{/if}}.
-  {{#if image}}
-  The user has also provided an image for additional context. Use it to inform the questions where relevant.
-  User's Image: {{media url=image}}
-  {{/if}}
-  {{#if audio}}
-  The user has also provided an audio file for additional context. Use it to inform the questions where relevant.
-  User's Audio: {{media url=audio}}
-  {{/if}}
-  {{#if video}}
-  The user has also provided an audio transcription from a video file. Use it as primary context for the questions.
-  Video Transcription: {{{video}}}
-  {{/if}}
+Now, generate ${input.numQuestions} diverse quiz questions about the topic: ${input.topic}${input.difficulty ? ` (Difficulty: ${input.difficulty})`: ''}.
+${input.video ? `The user has also provided an audio transcription from a video file. Use it as primary context for the questions. Video Transcription: ${input.video}` : ''}
 
-  The questions should cover key concepts and test understanding effectively.
+The questions should cover key concepts and test understanding effectively.
 
-  **CRITICAL INSTRUCTION 2: QUESTION TYPE RATIO**
-  You **MUST** create a mix of 'multiple-choice' and 'short-answer' questions with a strict 80/20 ratio.
-  - **80% of the questions must be 'multiple-choice'.**
-  - **20% of the questions must be 'short-answer'.**
+**CRITICAL INSTRUCTION 2: QUESTION TYPE RATIO**
+You **MUST** create a mix of 'multiple-choice' and 'short-answer' questions with a strict 80/20 ratio.
+- **80% of the questions must be 'multiple-choice'.**
+- **20% of the questions must be 'short-answer'.**
   
-  For example:
-  - If {{numQuestions}} is 10, create exactly 8 'multiple-choice' and 2 'short-answer' questions.
-  - If {{numQuestions}} is 5, create exactly 4 'multiple-choice' and 1 'short-answer' question.
+For example:
+- If ${input.numQuestions} is 10, create exactly 8 'multiple-choice' and 2 'short-answer' questions.
+- If ${input.numQuestions} is 5, create exactly 4 'multiple-choice' and 1 'short-answer' question.
 
-  For 'multiple-choice' questions:
-    - Provide exactly 4 distinct and plausible options.
-    - The 'answer' field MUST contain the full text of the correct option (e.g., "Paris"), not just a letter (e.g., "C").
+For 'multiple-choice' questions:
+  - Provide exactly 4 distinct and plausible options.
+  - The 'answer' field MUST contain the full text of the correct option (e.g., "Paris"), not just a letter (e.g., "C").
 
-  For 'short-answer' questions:
-    - The 'answer' should be concise (typically 1-5 words).
+For 'short-answer' questions:
+  - The 'answer' should be concise (typically 1-5 words).
 
-  For ALL questions:
-    - Provide the correct 'answer' as specified above.
-    - Provide a brief 'explanation' for why the answer is correct or gives relevant context.
+For ALL questions:
+  - Provide the correct 'answer' as specified above.
+  - Provide a brief 'explanation' for why the answer is correct or gives relevant context.
   
-  Output the questions as a JSON object with a "questions" array, conforming to this schema:
-  {{{outputSchema}}}
-  Ensure the 'type' field is correctly set for each question ('multiple-choice' or 'short-answer').`,
+Output the questions as a JSON object with a "questions" array.`;
+
+    const promptParts: Part[] = [{ text: mainPromptText }];
+    if (input.image) {
+      promptParts.push({ text: "The user has also provided an image for additional context. Use it to inform the questions where relevant."});
+      promptParts.push({ media: { url: input.image }});
+    }
+    if (input.audio) {
+      promptParts.push({ text: "The user has also provided an audio file for additional context. Use it to inform the questions where relevant."});
+      promptParts.push({ media: { url: input.audio }});
+    }
+
+    return promptParts;
+  },
   config: {
     safetySettings: [
       { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },

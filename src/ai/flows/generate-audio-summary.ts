@@ -14,6 +14,7 @@
 import { aiForNotes } from '@/ai/genkit';
 import { z } from 'zod';
 import type { GenerateAudioSummaryOutput } from '@/lib/types';
+import { definePrompt, Part } from 'genkit/ai';
 
 const GenerateAudioSummaryInputSchema = z.object({
   text: z.string().optional().describe("Text content to be summarized."),
@@ -55,21 +56,18 @@ Content to Summarize:
 Please provide your summary below.`,
 });
 
-// Define a new, dedicated prompt for summarizing an IMAGE.
-// This now correctly uses a model that supports vision.
-const imageSummaryPrompt = aiForNotes.definePrompt({
-  name: 'generateSummaryFromImagePrompt',
-  model: 'googleai/gemini-2.5-flash-lite-vision',
-  input: { schema: z.object({ imageDataUri: z.string() }) },
-  output: { schema: z.object({ summary: z.string() }) },
-  prompt: `You are an expert at describing and summarizing images. Your task is to provide a clear, concise, and informative summary of the provided image. The summary should capture the main subjects, actions, and environment, and be easy to understand when read aloud.
-
-**Crucial Instruction**: The summary **MUST** be in English, unless the user's accompanying text prompt (which is not available to you) implies a different language. Default to English.
-
-Image to Summarize:
-{{media url=imageDataUri}}
-  
-Please provide your summary below.`,
+const imageSummaryPrompt = definePrompt({
+    name: 'generateSummaryFromImagePrompt',
+    model: 'googleai/gemini-2.5-flash-lite-vision',
+    output: { schema: z.object({ summary: z.string() }) },
+    prompt: (input: { imageDataUri: string }) => {
+        const promptParts: Part[] = [
+            { text: "You are an expert at describing and summarizing images. Your task is to provide a clear, concise, and informative summary of the provided image. The summary should capture the main subjects, actions, and environment, and be easy to understand when read aloud.\n\n**Crucial Instruction**: The summary **MUST** be in English, unless the user's accompanying text prompt (which is not available to you) implies a different language. Default to English.\n\nImage to Summarize:" },
+            { media: { url: input.imageDataUri } },
+            { text: "\nPlease provide your summary below." }
+        ];
+        return promptParts;
+    }
 });
 
 
