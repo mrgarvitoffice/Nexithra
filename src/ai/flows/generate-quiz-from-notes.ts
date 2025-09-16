@@ -55,11 +55,17 @@ const prompt = aiForQuizzes.definePrompt({
 - If a specific language is provided (e.g., 'Hindi', 'Spanish'), you **MUST** write all questions, options, answers, and explanations in that exact language: **{{{language}}}**.
 - If no specific language is provided, you must meticulously analyze the provided "Study Notes Content" to determine its primary language (e.g., English, Japanese, etc.) and generate the entire quiz in that same detected language.
 
-**CRITICAL INSTRUCTION 2: QUESTION TYPES**
-You should create a healthy mix of 'multiple-choice' and 'short-answer' questions. Aim for mostly multiple-choice.
+**CRITICAL INSTRUCTION 2: QUESTION TYPE RATIO**
+You **MUST** create a mix of 'multiple-choice' and 'short-answer' questions with a strict 80/20 ratio.
+- **80% of the questions must be 'multiple-choice'.**
+- **20% of the questions must be 'short-answer'.**
+
+For example:
+- If {{numQuestions}} is 10, create exactly 8 'multiple-choice' and 2 'short-answer' questions.
+- If {{numQuestions}} is 5, create exactly 4 'multiple-choice' and 1 'short-answer' question.
 
 **CRITICAL INSTRUCTION 3: FORMATTING**
-Each question must have one correct answer and a brief explanation. For multiple-choice, provide 4 options.
+Each question must have one correct answer and a brief explanation. For multiple-choice, provide 4 options. The 'answer' field must contain the full text of the correct option.
 
 Study Notes Content:
 ---
