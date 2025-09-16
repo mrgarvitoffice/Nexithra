@@ -14,7 +14,7 @@
 
 import {aiForChatbot} from '@/ai/genkit';
 import type { UserGoal } from '@/lib/types';
-import {z, definePrompt, Part} from 'genkit';
+import {z, Part} from 'genkit';
 
 const GojoChatbotInputSchema = z.object({
   message: z.string().describe('The user message to the chatbot.'),
@@ -60,7 +60,7 @@ export async function gojoChatbot(input: GojoChatbotInput): Promise<GojoChatbotO
   }
 }
 
-const gojoChatbotPrompt = definePrompt({
+const gojoChatbotPrompt = aiForChatbot.definePrompt({
   name: 'gojoChatbotPrompt',
   model: 'googleai/gemini-2.5-flash-lite-vision',
   output: {schema: GojoChatbotOutputSchema},

@@ -12,7 +12,7 @@
 'use server';
 
 import { aiForNotes } from '@/ai/genkit';
-import { z, definePrompt, Part } from 'genkit';
+import { z, Part } from 'genkit';
 import type { GenerateAudioSummaryOutput } from '@/lib/types';
 
 const GenerateAudioSummaryInputSchema = z.object({
@@ -55,7 +55,7 @@ Content to Summarize:
 Please provide your summary below.`,
 });
 
-const imageSummaryPrompt = definePrompt({
+const imageSummaryPrompt = aiForNotes.definePrompt({
     name: 'generateSummaryFromImagePrompt',
     model: 'googleai/gemini-2.5-flash-lite-vision',
     output: { schema: z.object({ summary: z.string() }) },

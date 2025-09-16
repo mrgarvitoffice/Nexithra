@@ -9,7 +9,7 @@
 'use server';
 
 import {aiForNotes} from '@/ai/genkit'; 
-import {z, definePrompt, Part} from 'genkit';
+import {z, Part} from 'genkit';
 import { generateImageFromPrompt } from './generate-image-from-prompt';
 
 const GenerateStudyNotesInputSchema = z.object({
@@ -28,7 +28,7 @@ const GenerateStudyNotesOutputSchema = z.object({
 });
 export type GenerateStudyNotesOutput = z.infer<typeof GenerateStudyNotesOutputSchema>;
 
-const generateStudyNotesPrompt = definePrompt({
+const generateStudyNotesPrompt = aiForNotes.definePrompt({
   name: 'generateStudyNotesPrompt',
   model: 'googleai/gemini-2.5-flash-lite-vision',
   output: { format: 'text' }, // Request raw Markdown text for higher reliability

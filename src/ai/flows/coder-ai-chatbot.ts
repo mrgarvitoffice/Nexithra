@@ -15,7 +15,7 @@
 
 import {aiForChatbot} from '@/ai/genkit';
 import type { UserGoal } from '@/lib/types';
-import {z, definePrompt, Part} from 'genkit';
+import {z, Part} from 'genkit';
 
 const ChatbotInputSchema = z.object({
   message: z.string().describe('The user message to the chatbot.'),
@@ -61,7 +61,7 @@ export async function coderAiChatbot(input: CoderAiChatbotInput): Promise<CoderA
   }
 }
 
-const coderAiChatbotPrompt = definePrompt({
+const coderAiChatbotPrompt = aiForChatbot.definePrompt({
   name: 'coderAiChatbotPrompt',
   model: 'googleai/gemini-2.5-flash-lite-vision',
   output: {schema: ChatbotOutputSchema},

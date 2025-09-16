@@ -12,7 +12,7 @@
 'use server';
 
 import {aiForQuizzes} from '@/ai/genkit';
-import {z, definePrompt, Part} from 'genkit';
+import {z, Part} from 'genkit';
 
 const QuizQuestionSchema = z.object({
   question: z.string().describe('The quiz question text.'),
@@ -42,7 +42,7 @@ const GenerateQuizQuestionsOutputSchema = z.object({
 });
 export type GenerateQuizQuestionsOutput = z.infer<typeof GenerateQuizQuestionsOutputSchema>;
 
-const generateQuizQuestionsPrompt = definePrompt({
+const generateQuizQuestionsPrompt = aiForQuizzes.definePrompt({
   name: 'generateQuizQuestionsPrompt',
   model: 'googleai/gemini-2.5-flash-lite-vision',
   output: {schema: GenerateQuizQuestionsOutputSchema},

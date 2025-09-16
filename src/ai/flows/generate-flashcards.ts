@@ -12,7 +12,7 @@
 'use server';
 
 import {aiForQuizzes} from '@/ai/genkit';
-import {z, definePrompt, Part} from 'genkit';
+import {z, Part} from 'genkit';
 
 const FlashcardSchema = z.object({
   term: z.string().describe('The key term, concept, or question for the flashcard front.'),
@@ -36,7 +36,7 @@ const GenerateFlashcardsOutputSchema = z.object({
 });
 export type GenerateFlashcardsOutput = z.infer<typeof GenerateFlashcardsOutputSchema>;
 
-const generateFlashcardsPrompt = definePrompt({
+const generateFlashcardsPrompt = aiForQuizzes.definePrompt({
   name: 'generateFlashcardsPrompt',
   model: 'googleai/gemini-2.5-flash-lite-vision',
   output: {schema: GenerateFlashcardsOutputSchema},
