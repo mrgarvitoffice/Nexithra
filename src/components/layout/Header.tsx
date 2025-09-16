@@ -16,7 +16,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
 } from '@/components/ui/dropdown-menu';
-import { Settings, School } from 'lucide-react';
+import { Settings, Bot } from 'lucide-react';
 import { Button } from '../ui/button';
 import Assistant from '@/components/features/assistant/Assistant';
 import SettingsMenuContent from './SettingsMenuContent';
@@ -28,8 +28,8 @@ export function Header() {
        <div className="flex items-center gap-2">
             <Assistant />
             <Button asChild variant="outline" size="icon" className="h-9 w-9">
-                <Link href="/college">
-                    <School className="h-5 w-5" />
+                <Link href="/chatbot">
+                    <Bot className="h-5 w-5" />
                 </Link>
             </Button>
           <DropdownMenu>
