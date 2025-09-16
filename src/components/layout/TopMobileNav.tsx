@@ -47,11 +47,6 @@ export function TopMobileNav() {
         
         <div className="flex items-center gap-2">
             <Assistant />
-            <Button asChild variant="outline" size="icon">
-                <Link href="/college">
-                    <School className="h-5 w-5" />
-                </Link>
-            </Button>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="icon">
@@ -71,26 +66,26 @@ export function TopMobileNav() {
       </div>
       
       {/* This secondary navigation bar provides quick access to key features on mobile. */}
-      <div className="flex h-16 items-center overflow-x-auto px-2 border-t border-border/50">
-        <nav className="flex w-full items-center justify-around text-sm font-medium">
+      <div className="flex h-16 items-center justify-center overflow-x-auto px-4 border-t border-border/50">
+        <nav className="flex w-full items-center justify-around gap-2 text-sm font-medium">
           {TOP_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = (item.href !== '/' && pathname.startsWith(item.href)) || pathname === item.href;
             const title = t(item.title);
 
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={playSound}
-                className={cn(
-                  "flex flex-col items-center justify-center gap-1 p-1 w-16 text-muted-foreground transition-colors hover:bg-muted/50 hover:text-primary group",
-                  isActive && "text-primary [text-shadow:0_0_8px_hsl(var(--primary))]"
-                )}
-              >
-                <Icon className="h-6 w-6 transition-transform duration-200 group-hover:scale-110" />
-                <span className="text-[10px] font-medium leading-tight text-center break-words">{title}</span>
-              </Link>
+              <Button asChild key={item.href} variant={isActive ? "default" : "outline"} size="sm" className="flex-1">
+                <Link
+                  href={item.href}
+                  onClick={playSound}
+                  className={cn(
+                    "flex items-center justify-center gap-1.5 p-1 transition-colors",
+                  )}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span className="text-xs font-medium leading-tight text-center break-words">{title}</span>
+                </Link>
+              </Button>
             );
           })}
         </nav>
@@ -99,3 +94,5 @@ export function TopMobileNav() {
     </header>
   );
 }
+
+    

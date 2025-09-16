@@ -20,23 +20,38 @@ export function BottomMobileNav() {
   return (
     <footer className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/50 bg-background/90 backdrop-blur-lg md:hidden">
       <div className="grid h-16 grid-cols-5 items-center justify-around px-2">
-        {BOTTOM_NAV_ITEMS.map((item) => {
+        {BOTTOM_NAV_ITEMS.map((item, index) => {
           const Icon = item.icon;
           const isActive = (item.href !== '/' && pathname.startsWith(item.href)) || pathname === item.href;
           const title = t(item.title);
+          const isMiddleButton = index === 2;
 
           return (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "flex h-full flex-col items-center justify-center gap-1 rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted/50 hover:text-primary group",
+                "relative flex h-full flex-col items-center justify-center gap-1 rounded-md p-2 text-muted-foreground transition-all duration-300 hover:text-primary group",
                 isActive && "text-primary [text-shadow:0_0_8px_hsl(var(--primary))]"
               )}
               onClick={playSound}
             >
-              <Icon className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
-              <span className="text-[10px] font-medium leading-tight text-center break-words">{title}</span>
+              <div className={cn(
+                "flex items-center justify-center rounded-full transition-all duration-300",
+                isMiddleButton && "h-14 w-14 -translate-y-4 border-4 border-background bg-primary shadow-lg",
+                !isMiddleButton && "h-12 w-12"
+              )}>
+                <Icon className={cn(
+                    "transition-transform duration-200 group-hover:scale-110",
+                    isMiddleButton ? "h-6 w-6 text-primary-foreground" : "h-5 w-5"
+                )} />
+              </div>
+              <span className={cn(
+                "text-[10px] font-medium leading-tight text-center break-words",
+                isMiddleButton && "absolute -bottom-0.5"
+              )}>
+                {title}
+              </span>
             </Link>
           );
         })}
@@ -44,3 +59,5 @@ export function BottomMobileNav() {
     </footer>
   );
 }
+
+    
