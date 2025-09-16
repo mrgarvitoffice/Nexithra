@@ -8,12 +8,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Wand2, ArrowLeft, Mic, FileSignature, ImageIcon, XCircle, FileText, AudioLines, Video } from 'lucide-react';
+import { Loader2, Wand2, ArrowLeft, Mic, FileSignature, ImageIcon, XCircle, FileText, AudioLines, Video, AlertTriangle } from 'lucide-react';
 import { generateNotesAction } from '@/lib/actions';
 import { COLLEGE_DATA } from '@/lib/constants';
 import type { CombinedStudyMaterialsOutput } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/hooks/use-translation';
 import { useSettings } from '@/contexts/SettingsContext';
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -59,7 +59,6 @@ function CollegeStudyPageContent() {
   const subjectId = Array.isArray(params.subject) ? params.subject[0] : params.subject;
   const subjectDetails = findSubjectDetails(subjectId);
   
-  const [topic, setTopic] = useState('');
   const [selectedUnit, setSelectedUnit] = useState('');
   const [notesContent, setNotesContent] = useState(''); // For PDF text content
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -79,8 +78,6 @@ function CollegeStudyPageContent() {
 
   useEffect(() => {
     if (subjectDetails) {
-      setTopic(subjectDetails.name);
-      // If there are units, pre-select the first one.
       if (subjectDetails.units && subjectDetails.units.length > 0) {
         setSelectedUnit(subjectDetails.units[0]);
       }
@@ -88,7 +85,9 @@ function CollegeStudyPageContent() {
   }, [subjectDetails]);
 
   const handleGenerate = async () => {
-    const finalTopic = selectedUnit ? `${topic} - ${selectedUnit}` : topic;
+    if (!subjectDetails) return;
+
+    const finalTopic = selectedUnit ? `${subjectDetails.name} - ${selectedUnit}` : subjectDetails.name;
 
     if (!finalTopic.trim()) {
       toast({ title: "No Topic Provided", description: "Please select a unit or enter a topic to generate materials.", variant: "destructive" });
@@ -323,5 +322,6 @@ export default function CollegePage() {
         </Suspense>
     )
 }
+
 
     
