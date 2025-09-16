@@ -49,7 +49,7 @@ export function TopMobileNav() {
             <Assistant />
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="icon">
+                  <Button variant="outline" size="icon" className="h-9 w-9">
                     <Settings className="h-5 w-5" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -66,21 +66,19 @@ export function TopMobileNav() {
       </div>
       
       {/* This secondary navigation bar provides quick access to key features on mobile. */}
-      <div className="flex h-16 items-center justify-center overflow-x-auto px-4 border-t border-border/50">
-        <nav className="flex w-full items-center justify-around gap-2 text-sm font-medium">
+      <div className="flex h-12 items-center justify-center overflow-x-auto px-2 border-t border-border/50">
+        <nav className="flex w-full items-center justify-around gap-1.5 text-sm font-medium">
           {TOP_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = (item.href !== '/' && pathname.startsWith(item.href)) || pathname === item.href;
             const title = t(item.title);
 
             return (
-              <Button asChild key={item.href} variant={isActive ? "default" : "outline"} size="sm" className="flex-1">
+              <Button asChild key={item.href} variant={isActive ? "secondary" : "ghost"} size="sm" className="flex-1 h-8">
                 <Link
                   href={item.href}
                   onClick={playSound}
-                  className={cn(
-                    "flex items-center justify-center gap-1.5 p-1 transition-colors",
-                  )}
+                  className={cn("flex items-center justify-center gap-1.5 p-1 transition-colors")}
                 >
                   <Icon className="h-4 w-4" />
                   <span className="text-xs font-medium leading-tight text-center break-words">{title}</span>
@@ -94,5 +92,3 @@ export function TopMobileNav() {
     </header>
   );
 }
-
-    
