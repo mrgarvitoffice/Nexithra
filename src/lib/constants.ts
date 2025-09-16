@@ -83,13 +83,13 @@ export const TOP_NAV_ITEMS: NavItem[] = [
   { title: 'sidebar.aiChat', href: '/chatbot', icon: Bot },
   { title: 'sidebar.dailyNews', href: '/news', icon: Newspaper },
   { title: 'sidebar.audioFactory', href: '/flashcards', icon: AudioLines },
-  { title: 'sidebar.library', href: '/library', icon: BookMarked },
 ];
 
 // --- Mobile Bottom Navigation ---
 export const BOTTOM_NAV_ITEMS: NavItem[] = [
   { title: 'bottombar.home', href: '/dashboard', icon: Home },
   { title: 'bottombar.generate', href: '/notes', icon: NotebookText },
+  { title: 'sidebar.library', href: '/library', icon: BookMarked },
   { title: 'bottombar.test', href: '/custom-test', icon: TestTubeDiagonal },
   { title: 'sidebar.profile', href: '/profile', icon: UserCircle },
 ];
@@ -483,6 +483,7 @@ export const SCHOOL_DATA = {
 
 
     
+
 
 
 
