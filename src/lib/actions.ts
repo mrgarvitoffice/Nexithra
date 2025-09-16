@@ -181,7 +181,13 @@ export async function generateQuizAction(input: GenerateQuizQuestionsInput): Pro
         numQuestions: input.numQuestions,
       });
     } else {
-      result = await generateQuizQuestions({ ...input, topic: trimmedTopic });
+      result = await generateQuizQuestions({ 
+          ...input, 
+          topic: trimmedTopic,
+          image: input.image, // Pass through image and other media
+          audio: input.audio,
+          video: input.video
+      });
     }
 
     if (!result || !result.questions || result.questions.length === 0) {

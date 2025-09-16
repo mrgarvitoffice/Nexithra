@@ -39,7 +39,7 @@ import { Logo } from '@/components/icons/Logo';
 
 const MAX_RECENT_TOPICS_DISPLAY = 10;
 const MAX_RECENT_TOPICS_SELECT = 3;
-const RECENT_TOPICS_LS_KEY = 'nexithra-recent-topics';
+const RECENT_TOPICS_LS_KEY = 'learnmint-recent-topics';
 
 const formSchema = z.object({
   sourceType: z.enum(['topic', 'notes', 'recent']).default('topic'),
@@ -336,9 +336,9 @@ export default function CustomTestPage() {
         topic: topicForAI,
         numQuestions: settings.numQuestions,
         difficulty: settings.difficulty,
-        image: data.sourceType === 'notes' ? data.notesImage : undefined,
-        audio: data.sourceType === 'notes' ? data.notesAudio : undefined,
-        video: data.sourceType === 'notes' ? data.notesVideo : undefined,
+        image: data.notesImage,
+        audio: data.notesAudio,
+        video: data.notesVideo,
         notes: data.sourceType === 'notes' ? data.notes : undefined,
       });
 
@@ -592,6 +592,57 @@ export default function CustomTestPage() {
       notesFileRef.current.value = "";
     }
   };
+  
+  const FileUploadAndPreview = ({ forNotes }: { forNotes?: boolean }) => (
+    <div className="space-y-2">
+      <div className="flex gap-2">
+        {forNotes && <Textarea id="notes" placeholder={t('customTest.notes.placeholder')} {...register('notes')} rows={6} className="transition-colors duration-200 ease-in-out text-base flex-1" />}
+        <div className={cn("flex flex-col gap-2", !forNotes && "flex-row w-full")}>
+          <Button type="button" variant="outline" size={forNotes ? "icon" : "default"} onClick={() => notesFileRef.current?.click()} title={t('customTest.notes.attachFile')} className={cn(!forNotes && "flex-1")}>
+            <ImageIcon className="w-5 h-5" /> {!forNotes && <span className="ml-2">Attach File</span>}
+          </Button>
+          {browserSupportsSpeechRecognition && (
+            <Button type="button" variant="outline" size="icon" onClick={handleMicClick} disabled={isLoading || isListening} title={t('customTest.voice.useInput')}><Mic className={`w-5 h-5 ${isListening ? 'text-destructive animate-pulse' : ''}`} /></Button>
+          )}
+        </div>
+      </div>
+       {(forNotes ? errors.notes : errors.topics) && <p className="text-sm text-destructive mt-1">{(forNotes ? errors.notes?.message : errors.topics?.message) || t('customTest.notes.error.minLength')}</p>}
+      
+      <div className="flex flex-wrap gap-2">
+        {notesImagePreview && (
+          <div className="relative w-20 h-20 mt-2">
+            <Image src={notesImagePreview} alt={t('customTest.file.image.previewAlt')} layout="fill" objectFit="cover" className="rounded-md" />
+            <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveFile()} className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-destructive text-destructive-foreground" title={t('customTest.file.image.remove')}>
+              <XCircle className="w-4 h-4" />
+            </Button>
+          </div>
+        )}
+        {pdfFileName && (
+          <div className="mt-2 relative p-2 border rounded-md bg-muted/50 flex items-center gap-2">
+              <FileText className="w-5 h-5 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground truncate flex-1">{pdfFileName}</span>
+              <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveFile()} className="h-6 w-6 rounded-full" title={t('customTest.file.pdf.remove')}><XCircle className="w-4 h-4 text-destructive/70" /></Button>
+          </div>
+        )}
+        {audioFileName && (
+          <div className="mt-2 relative p-2 border rounded-md bg-muted/50 flex items-center gap-2">
+              <AudioLines className="w-5 h-5 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground truncate flex-1">{audioFileName}</span>
+              <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveFile()} className="h-6 w-6 rounded-full" title={t('customTest.file.audio.remove')}><XCircle className="w-4 h-4 text-destructive/70" /></Button>
+          </div>
+        )}
+        {videoFileName && (
+          <div className="mt-2 relative p-2 border rounded-md bg-muted/50 flex items-center gap-2">
+              <Video className="w-5 h-5 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground truncate flex-1">{videoFileName}</span>
+              <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveFile()} className="h-6 w-6 rounded-full" title={t('customTest.file.video.remove')}><XCircle className="w-4 h-4 text-destructive/70" /></Button>
+          </div>
+        )}
+      </div>
+      <input type="file" ref={notesFileRef} onChange={handleFileUpload} accept="image/*,application/pdf,audio/*,video/*" className="hidden" />
+    </div>
+  );
+
 
   if (authLoading || !i18nReady) {
     return (
@@ -636,68 +687,22 @@ export default function CustomTestPage() {
                       </RadioGroup>
                     )} />
                   </div>
+                  
                   {sourceType === 'topic' && (
-                    <div className="space-y-2 animate-in fade-in-50">
-                      <Label htmlFor="topics" className="text-base">{t('customTest.source.topic')}</Label>
-                      <div className="flex gap-2">
+                     <div className="space-y-2 animate-in fade-in-50">
+                        <Label htmlFor="topics" className="text-base">{t('customTest.source.topic')}</Label>
                         <Input id="topics" placeholder={t('customTest.topic.placeholder')} {...register('topics')} className="transition-colors duration-200 ease-in-out text-base" />
-                        {browserSupportsSpeechRecognition && (<Button type="button" variant="outline" size="icon" onClick={handleMicClick} disabled={isLoading || isListening} title={t('customTest.voice.useInput')}><Mic className={`w-5 h-5 ${isListening ? 'text-destructive animate-pulse' : ''}`} /></Button>)}
-                      </div>
-                      {errors.topics && <p className="text-sm text-destructive">{errors.topics.message || t('customTest.topic.error.minLength')}</p>}
+                         <FileUploadAndPreview />
                     </div>
                   )}
+
                   {sourceType === 'notes' && (
                     <div className="space-y-2 animate-in fade-in-50">
                       <Label htmlFor="notes" className="text-base">{t('customTest.source.notes')}</Label>
-                       <div className="flex gap-2">
-                        <Textarea id="notes" placeholder={t('customTest.notes.placeholder')} {...register('notes')} rows={6} className="transition-colors duration-200 ease-in-out text-base flex-1" />
-                        <div className="flex flex-col gap-2">
-                          <Button type="button" variant="outline" size="icon" onClick={() => notesFileRef.current?.click()} title={t('customTest.notes.attachFile')}>
-                            <ImageIcon className="w-5 h-5" />
-                          </Button>
-                          {browserSupportsSpeechRecognition && (
-                            <Button type="button" variant="outline" size="icon" onClick={handleMicClick} disabled={isLoading || isListening} title={t('customTest.voice.useInput')}>
-                              <Mic className={`w-5 h-5 ${isListening ? 'text-destructive animate-pulse' : ''}`} />
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                      {errors.notes && <p className="text-sm text-destructive mt-1">{errors.notes.message || t('customTest.notes.error.minLength')}</p>}
-                      
-                      <div className="flex flex-wrap gap-2">
-                        {notesImagePreview && (
-                          <div className="relative w-20 h-20 mt-2">
-                            <Image src={notesImagePreview} alt={t('customTest.file.image.previewAlt')} layout="fill" objectFit="cover" className="rounded-md" />
-                            <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveFile()} className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-destructive text-destructive-foreground" title={t('customTest.file.image.remove')}>
-                              <XCircle className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        )}
-                        {pdfFileName && (
-                          <div className="mt-2 relative p-2 border rounded-md bg-muted/50 flex items-center gap-2">
-                              <FileText className="w-5 h-5 text-muted-foreground" />
-                              <span className="text-sm text-muted-foreground truncate flex-1">{pdfFileName}</span>
-                              <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveFile()} className="h-6 w-6 rounded-full" title={t('customTest.file.pdf.remove')}><XCircle className="w-4 h-4 text-destructive/70" /></Button>
-                          </div>
-                        )}
-                        {audioFileName && (
-                          <div className="mt-2 relative p-2 border rounded-md bg-muted/50 flex items-center gap-2">
-                              <AudioLines className="w-5 h-5 text-muted-foreground" />
-                              <span className="text-sm text-muted-foreground truncate flex-1">{audioFileName}</span>
-                              <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveFile()} className="h-6 w-6 rounded-full" title={t('customTest.file.audio.remove')}><XCircle className="w-4 h-4 text-destructive/70" /></Button>
-                          </div>
-                        )}
-                        {videoFileName && (
-                          <div className="mt-2 relative p-2 border rounded-md bg-muted/50 flex items-center gap-2">
-                              <Video className="w-5 h-5 text-muted-foreground" />
-                              <span className="text-sm text-muted-foreground truncate flex-1">{videoFileName}</span>
-                              <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveFile()} className="h-6 w-6 rounded-full" title={t('customTest.file.video.remove')}><XCircle className="w-4 h-4 text-destructive/70" /></Button>
-                          </div>
-                        )}
-                      </div>
-                      <input type="file" ref={notesFileRef} onChange={handleFileUpload} accept="image/*,application/pdf,audio/*,video/*" className="hidden" />
+                      <FileUploadAndPreview forNotes={true} />
                     </div>
                   )}
+
                   {sourceType === 'recent' && (
                     <div className="space-y-3 animate-in fade-in-50">
                       <Label className="text-base font-semibold">{t('customTest.recent.title', { count: MAX_RECENT_TOPICS_SELECT })}</Label>
@@ -846,5 +851,3 @@ export default function CustomTestPage() {
     </div>
   );
 }
-
-    
