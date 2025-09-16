@@ -19,7 +19,7 @@ export function BottomMobileNav() {
 
   return (
     <footer className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/50 bg-background/90 backdrop-blur-lg md:hidden">
-      <div className="grid h-16 grid-cols-5 items-center justify-around px-2">
+      <div className="grid h-16 grid-cols-4 items-center justify-around px-2">
         {BOTTOM_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = (item.href !== '/' && pathname.startsWith(item.href)) || pathname === item.href;
