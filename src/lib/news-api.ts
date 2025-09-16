@@ -34,22 +34,23 @@ export async function fetchNews(params: FetchNewsParams): Promise<NewsApiRespons
     language: params.language || "en",
   });
   
-  // Handle query parameter
-  if (params.query) {
-    queryParams.append("q", params.query.trim());
+  let qValue = params.query ? params.query.trim() : "";
+
+  // The newsdata.io API suggests adding specific locations to the 'q' parameter for better results.
+  // We'll combine them with 'AND' for more precise filtering.
+  const locationParts = [params.city, params.stateOrRegion].filter(Boolean);
+  if (locationParts.length > 0) {
+      const locationQuery = locationParts.join(" AND ");
+      qValue = qValue ? `${qValue} AND (${locationQuery})` : locationQuery;
+  }
+  
+  if (qValue) {
+      queryParams.append("q", qValue);
   }
 
-  // Handle location parameters
+  // The 'country' parameter works best on its own for broad filtering.
   if (params.country) {
-    let countryForApi = params.country;
-    // Special handling if a specific region or city is provided
-    if (params.stateOrRegion || params.city) {
-      const locationParts = [params.city, params.stateOrRegion, countryForApi].filter(Boolean);
-      // Newsdata.io prefers location in 'q' param for specificity
-      queryParams.set("q", `${params.query || ''} AND (${locationParts.join(' OR ')})`.trim());
-    } else {
-       queryParams.append("country", countryForApi);
-    }
+    queryParams.append("country", params.country);
   }
 
   // Handle category
