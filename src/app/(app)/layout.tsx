@@ -65,10 +65,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <div className="no-print">
               <Header />
             </div>
-            <ScrollArea className="flex-1">
-              <div className="flex justify-center w-full min-w-0 py-4">
+            <ScrollArea className="flex-1 w-full">
                 {mainContent}
-              </div>
             </ScrollArea>
           </div>
         </div>
