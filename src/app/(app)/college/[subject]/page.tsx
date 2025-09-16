@@ -13,7 +13,7 @@ import { generateNotesAction } from '@/lib/actions';
 import { COLLEGE_DATA } from '@/lib/constants';
 import type { CombinedStudyMaterialsOutput } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { useTranslation } from '@/hooks/use-translation';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useSettings } from '@/contexts/SettingsContext';
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -323,5 +323,7 @@ export default function CollegePage() {
     )
 }
 
+
+    
 
     

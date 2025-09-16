@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -287,8 +288,6 @@ const NotesView: React.FC<NotesViewProps> = ({ notesContent, topic }) => {
         </div>
       </div>
     ),
-    th: ({node, ...props}: any) => <th className="border border-border px-2 sm:px-3 py-1 sm:py-1.5 bg-muted/40 font-medium text-left text-xs sm:text-sm break-words" {...props} />,
-    td: ({node, ...props}: any) => <td className="border border-border px-2 sm:px-3 py-1 sm:py-1.5 text-left text-xs sm:text-sm break-words" {...props} />,
     img: ({ node, ...props }: any) => {
       return (
         <div className="w-full my-4 flex justify-center">

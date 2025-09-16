@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { Input } from "@/components/ui/input";
@@ -7,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { NEWS_CATEGORIES, NEWS_COUNTRIES, COUNTRY_SPECIFIC_REGIONS, APP_LANGUAGES } from "@/lib/constants";
 import { Label } from "@/components/ui/label";
 import { RotateCcw } from "lucide-react";
-import { useTranslation } from "@/hooks/useTranslation";
+import { useTranslation } from '@/hooks/useTranslation';
 import { Skeleton } from "@/components/ui/skeleton";
 
 const ANY_COUNTRY_VALUE = "_any_country_";
@@ -179,3 +180,5 @@ export function NewsFilters({ filters, onFilterChange, onApplyFilters, onResetFi
     </div>
   );
 }
+
+    

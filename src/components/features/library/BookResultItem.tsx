@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import type { GoogleBookItem } from '@/lib/types';
@@ -100,3 +101,5 @@ export function BookResultItem({ book, onPreviewRequest }: BookResultItemProps) 
     </Card>
   );
 }
+
+    

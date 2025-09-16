@@ -1,4 +1,5 @@
 
+
 "use client";
 /**
  * @fileoverview Provides authentication context and logic for the application.
@@ -233,3 +234,5 @@ export function useAuth(): AuthContextType {
   }
   return context;
 }
+
+    

@@ -1,4 +1,5 @@
 
+
 'use server';
 /**
  * @fileoverview Server action for fetching a translated motivational quote.
@@ -48,3 +49,5 @@ export async function getTranslatedQuote(languageCode: string): Promise<Translat
     return { quote: quoteToTranslate.quote, author: quoteToTranslate.author };
   }
 }
+
+    

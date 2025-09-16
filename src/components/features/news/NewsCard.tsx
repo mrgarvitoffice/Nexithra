@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import type { NewsArticle } from '@/lib/types';
@@ -109,3 +110,5 @@ export function NewsCard({ article }: NewsCardProps) {
     </Card>
   );
 }
+
+    

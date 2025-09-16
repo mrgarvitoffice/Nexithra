@@ -1,4 +1,5 @@
 
+
 "use client";
 /**
  * @fileoverview Layout for the authentication pages (e.g., sign-in, sign-up).
@@ -46,3 +47,5 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+    

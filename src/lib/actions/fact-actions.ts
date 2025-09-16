@@ -1,4 +1,5 @@
 
+
 'use server';
 /**
  * @fileoverview Server action for fetching a translated math fact.
@@ -59,3 +60,5 @@ export async function getTranslatedMathFact(languageCode: string): Promise<MathF
     return { fact: factToTranslate };
   }
 }
+
+    

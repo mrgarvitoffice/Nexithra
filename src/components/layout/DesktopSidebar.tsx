@@ -1,4 +1,5 @@
 
+
 "use client";
 /**
  * @fileoverview Defines the desktop sidebar component.
@@ -131,3 +132,5 @@ export function DesktopSidebar() {
     </motion.aside>
   );
 }
+
+    

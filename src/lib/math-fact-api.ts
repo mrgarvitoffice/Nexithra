@@ -1,4 +1,5 @@
 
+
 "use server";
 import type { MathFact } from './types';
 import { MATH_FACTS_EN } from './constants';
@@ -21,3 +22,5 @@ export async function fetchMathFact(): Promise<MathFact> {
     return { fact: MATH_FACTS_EN[randomIndex] };
   }
 }
+
+    

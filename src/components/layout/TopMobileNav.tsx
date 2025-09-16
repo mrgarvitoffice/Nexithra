@@ -1,4 +1,5 @@
 
+
 "use client";
 /**
  * @fileoverview Renders the top navigation bar for mobile devices.
@@ -92,3 +93,5 @@ export function TopMobileNav() {
     </header>
   );
 }
+
+    
