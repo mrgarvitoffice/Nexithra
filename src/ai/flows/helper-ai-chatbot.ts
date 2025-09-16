@@ -62,7 +62,7 @@ export async function helperAiChatbot(input: HelperAiChatbotInput): Promise<Help
 
 const helperAiChatbotPrompt = aiForChatbot.definePrompt({
   name: 'helperAiChatbotPrompt',
-  model: 'googleai/gemini-2.5-flash-lite-vision',
+  model: 'googleai/gemini-2.5-flash-lite',
   output: {schema: ChatbotOutputSchema},
   prompt: (input: HelperAiChatbotInput) => {
     const mainPromptText = `

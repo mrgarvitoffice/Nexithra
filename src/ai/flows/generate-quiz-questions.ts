@@ -44,7 +44,7 @@ export type GenerateQuizQuestionsOutput = z.infer<typeof GenerateQuizQuestionsOu
 
 const generateQuizQuestionsPrompt = aiForQuizzes.definePrompt({
   name: 'generateQuizQuestionsPrompt',
-  model: 'googleai/gemini-2.5-flash-lite-vision',
+  model: 'googleai/gemini-2.5-flash-lite',
   output: {schema: GenerateQuizQuestionsOutputSchema},
   prompt: (input: GenerateQuizQuestionsInput) => {
     const mainPromptText = `You are an expert multilingual quiz designer.

@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview Defines a Genkit flow to generate an image from a text prompt.
  * This flow is used internally by other flows, such as `generate-study-notes`, to create visual aids.
@@ -37,7 +38,7 @@ const generateImageFromPromptFlow = aiForImages.defineFlow(
     console.log(`[AI Flow - Image Gen] Attempting to generate image for prompt: "${input.prompt.substring(0, 50)}..."`);
     try {
       // Using the official preview model for robustness. This is critical.
-      const model = 'googleai/gemini-2.0-flash-preview-image-generation';
+      const model = 'googleai/gemini-2.5-flash-lite';
 
       const { media, finishReason, usage } = await aiForImages.generate({
         model,

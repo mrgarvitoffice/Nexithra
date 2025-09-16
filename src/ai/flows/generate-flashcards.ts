@@ -38,7 +38,7 @@ export type GenerateFlashcardsOutput = z.infer<typeof GenerateFlashcardsOutputSc
 
 const generateFlashcardsPrompt = aiForQuizzes.definePrompt({
   name: 'generateFlashcardsPrompt',
-  model: 'googleai/gemini-2.5-flash-lite-vision',
+  model: 'googleai/gemini-2.5-flash-lite',
   output: {schema: GenerateFlashcardsOutputSchema},
   prompt: (input: GenerateFlashcardsInput) => {
     const mainPromptText = `You are an expert multilingual educator specializing in creating study materials.

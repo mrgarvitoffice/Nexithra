@@ -30,7 +30,7 @@ export type GenerateStudyNotesOutput = z.infer<typeof GenerateStudyNotesOutputSc
 
 const generateStudyNotesPrompt = aiForNotes.definePrompt({
   name: 'generateStudyNotesPrompt',
-  model: 'googleai/gemini-2.5-flash-lite-vision',
+  model: 'googleai/gemini-2.5-flash-lite',
   output: { format: 'text' }, // Request raw Markdown text for higher reliability
   prompt: (input: GenerateStudyNotesInput) => {
     const mainPromptText = `You are a highly intelligent academic AI tutor. Your task is to generate top-quality, exam-focused study notes. Your output MUST be a single, well-formatted Markdown string.

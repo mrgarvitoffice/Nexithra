@@ -57,7 +57,7 @@ Please provide your summary below.`,
 
 const imageSummaryPrompt = aiForNotes.definePrompt({
     name: 'generateSummaryFromImagePrompt',
-    model: 'googleai/gemini-2.5-flash-lite-vision',
+    model: 'googleai/gemini-2.5-flash-lite',
     output: { schema: z.object({ summary: z.string() }) },
     prompt: (input: { imageDataUri: string }) => {
         const promptParts: Part[] = [
