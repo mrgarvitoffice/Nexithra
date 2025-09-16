@@ -40,7 +40,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   // The coding page handles its own full-screen layout.
   if (pathname === '/coding') {
-    return <Suspense fallback={<div className="flex h-screen w-full items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>}>{children}</Suspense>;
+    return <Suspense fallback={<div className="flex h-screen w-full items-center justify-center bg-black"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>}>{children}</Suspense>;
   }
 
   const mainContent = (
@@ -83,7 +83,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <TopMobileNav />
           </div>
           {/* This corrected structure allows child pages to correctly manage their own scrolling. */}
-          <div className="flex-1 flex flex-col min-h-0 pt-24 pb-16">
+          <div className="flex-1 flex flex-col min-h-0 pt-16 pb-16">
              {mainContent}
           </div>
           <div className="no-print fixed bottom-0 left-0 right-0 z-40">

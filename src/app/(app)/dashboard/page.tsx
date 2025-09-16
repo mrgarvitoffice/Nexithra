@@ -5,7 +5,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { ArrowRight, Brain, CheckCircle, FileText, TestTubeDiagonal, Newspaper, Sparkles, BookHeart, History, Users, Quote, Loader2, AlertTriangle, RefreshCw, School, Info, ShieldCheck, Mic } from "lucide-react";
+import { ArrowRight, Brain, CheckCircle, FileText, TestTubeDiagonal, Newspaper, Sparkles, BookHeart, History, Users, Quote, Loader2, AlertTriangle, RefreshCw, School, Info, ShieldCheck, Mic, Code2 } from "lucide-react";
 import Link from "next/link";
 import { useTTS } from '@/hooks/useTTS';
 import { useSound } from '@/hooks/useSound';
@@ -238,11 +238,11 @@ export default function DashboardPage() {
                    videoSrc="/icons/v1.mp4"
                />
                 <ActionCard 
-                   titleKey="dashboard.college.title"
-                   descriptionKey="dashboard.college.description"
-                   buttonTextKey="dashboard.college.button"
-                   href="/college"
-                   icon={School}
+                   titleKey="dashboard.coding.title"
+                   descriptionKey="dashboard.coding.description"
+                   buttonTextKey="dashboard.coding.button"
+                   href="/coding"
+                   icon={Code2}
                    videoSrc="/icons/v2.mp4"
                />
                <ActionCard 

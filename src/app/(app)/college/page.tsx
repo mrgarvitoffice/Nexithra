@@ -6,7 +6,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { School, ArrowRight, BookCopy } from 'lucide-react';
+import { School, ArrowRight, BookCopy, Code2 } from 'lucide-react';
 import { COLLEGE_DATA, COLLEGE_RESOURCES } from '@/lib/constants';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from '@/hooks/useTranslation';

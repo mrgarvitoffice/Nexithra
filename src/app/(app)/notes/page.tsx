@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import { GraduationCap, Mic, FileSignature, Loader2, AlertTriangle, ImageIcon, XCircle, FileText, AudioLines, Video } from "lucide-react"; 
+import { GraduationCap, Mic, FileSignature, Loader2, AlertTriangle, ImageIcon, XCircle, FileText, AudioLines, Video, School } from "lucide-react"; 
 import Image from 'next/image';
 
 import { useVoiceRecognition } from '@/hooks/useVoiceRecognition';
@@ -23,6 +23,7 @@ import type { CombinedStudyMaterialsOutput } from '@/lib/types';
 import { useTranslation } from '@/hooks/useTranslation';
 import { extractTextFromPdf } from '@/lib/utils';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 const RECENT_TOPICS_LS_KEY = "learnmint-recent-topics";
 const LOCALSTORAGE_KEY_PREFIX = "learnmint-study-";
@@ -345,20 +346,28 @@ export default function GenerateNotesPage() {
               )}
             </div>
             
-            <Button
-              onClick={() => handleGenerateAllMaterials()}
-              disabled={isLoadingAll || isProcessingFile || (topic.trim().length < 3 && !pdfText && !imageData && !audioData && !videoData)}
-              className="w-full text-base sm:text-lg py-3 transition-all duration-300 ease-in-out group active:scale-95"
-              size="lg"
-              variant="default"
-            >
-              {isLoadingAll ? (
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-              ) : (
-                <FileSignature className="mr-2 h-5 w-5 transition-transform duration-300 group-hover:rotate-[5deg] group-hover:scale-110" />
-              )}
-              {isLoadingAll ? t('generate.button.loading') : t('generate.button.default')}
-            </Button>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <Button
+                  onClick={() => handleGenerateAllMaterials()}
+                  disabled={isLoadingAll || isProcessingFile || (topic.trim().length < 3 && !pdfText && !imageData && !audioData && !videoData)}
+                  className="w-full sm:w-auto text-base sm:text-lg py-3 transition-all duration-300 ease-in-out group active:scale-95"
+                  size="lg"
+                  variant="default"
+                >
+                  {isLoadingAll ? (
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  ) : (
+                    <FileSignature className="mr-2 h-5 w-5 transition-transform duration-300 group-hover:rotate-[5deg] group-hover:scale-110" />
+                  )}
+                  {isLoadingAll ? t('generate.button.loading') : t('generate.button.default')}
+                </Button>
+                 <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
+                    <Link href="/college">
+                        <School className="mr-2 h-5 w-5" /> Nexithra College
+                    </Link>
+                </Button>
+            </div>
+
           </CardContent>
         </div>
       </Card>
