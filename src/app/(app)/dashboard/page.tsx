@@ -55,24 +55,6 @@ const ActionCard = ({ titleKey, descriptionKey, buttonTextKey, href, icon: Icon,
     );
 }
 
-const FeatureIcon = ({ item }: { item: NavItem }) => {
-    const { t } = useTranslation();
-    return (
-        <Link href={item.href} passHref>
-            <motion.div
-                whileHover={{ scale: 1.05, y: -5 }}
-                transition={{ type: "spring", stiffness: 300 }}
-                className="flex flex-col items-center gap-3 p-4 rounded-xl hover:bg-primary/10 border border-transparent hover:border-primary/30 transition-all duration-300 cursor-pointer text-center group"
-            >
-                <div className="p-4 bg-muted rounded-full transition-colors duration-300 group-hover:bg-primary/20">
-                    <item.icon className="w-8 h-8 text-primary transition-transform duration-300 group-hover:scale-110" />
-                </div>
-                <p className="text-sm font-semibold text-muted-foreground group-hover:text-primary transition-colors duration-300">{t(item.title)}</p>
-            </motion.div>
-        </Link>
-    );
-};
-
 const DailyQuestItem = ({ isCompleted, text }: { isCompleted: boolean; text: string }) => (
     <div className={cn("flex items-center gap-2", isCompleted && "text-muted-foreground line-through")}>
         {isCompleted ? (
@@ -155,13 +137,13 @@ export default function DashboardPage() {
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
-            const storedTopics = localStorage.getItem('nexithra-recent-topics');
+            const storedTopics = localStorage.getItem('learnmint-recent-topics');
             if (storedTopics) {
                 try {
                     setRecentTopics(JSON.parse(storedTopics).slice(0, 5));
                 } catch (e) {
                     console.error("Failed to parse recent topics from localStorage", e);
-                    localStorage.removeItem('nexithra-recent-topics');
+                    localStorage.removeItem('learnmint-recent-topics');
                 }
             }
         }
@@ -237,7 +219,7 @@ export default function DashboardPage() {
                    icon={FileText}
                    videoSrc="/icons/v1.mp4"
                />
-                <ActionCard 
+               <ActionCard 
                    titleKey="dashboard.coding.title"
                    descriptionKey="dashboard.coding.description"
                    buttonTextKey="dashboard.coding.button"
@@ -310,21 +292,6 @@ export default function DashboardPage() {
             </motion.div>
 
             <motion.div custom={4} variants={cardVariants}>
-                <Card className="bg-card/80 backdrop-blur-sm">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-3 group">
-                            <BookHeart className="text-primary transition-transform duration-300 group-hover:scale-110"/>{t('dashboard.exploreFeatures.title')}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="grid grid-cols-3 md:grid-cols-4 gap-4 md:gap-6">
-                        {NAV_ITEMS.map(item => (
-                           <FeatureIcon key={item.href} item={item} />
-                        ))}
-                    </CardContent>
-                </Card>
-            </motion.div>
-
-            <motion.div custom={5} variants={cardVariants}>
                 <Card className="bg-card/80 backdrop-blur-sm">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-3 group">
