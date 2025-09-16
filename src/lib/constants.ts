@@ -71,7 +71,6 @@ export const NAV_ITEMS: NavItem[] = [
   { title: 'sidebar.dashboard', href: '/dashboard', icon: LayoutDashboard },
   { title: 'sidebar.aiChat', href: '/chatbot', icon: Bot, label: 'AI' },
   { title: 'sidebar.generateNotes', href: '/notes', icon: FileText, label: 'AI' },
-  { title: 'sidebar.coding', href: '/coding', icon: Code2, label: 'New' },
   { title: 'sidebar.customTest', href: '/custom-test', icon: TestTubeDiagonal },
   { title: 'sidebar.audioFactory', href: '/flashcards', icon: AudioLines, label: 'AI' },
   { title: 'sidebar.dailyNews', href: '/news', icon: Newspaper },
@@ -85,7 +84,6 @@ export const TOP_NAV_ITEMS: NavItem[] = [
   { title: 'sidebar.dailyNews', href: '/news', icon: Newspaper },
   { title: 'sidebar.audioFactory', href: '/flashcards', icon: AudioLines },
   { title: 'sidebar.library', href: '/library', icon: BookMarked },
-  { title: 'sidebar.coding', href: '/coding', icon: Code2 },
 ];
 
 // --- Mobile Bottom Navigation ---
@@ -486,4 +484,5 @@ export const SCHOOL_DATA = {
 
 
     
+
 
