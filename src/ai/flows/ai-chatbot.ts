@@ -62,7 +62,7 @@ export async function gojoChatbot(input: GojoChatbotInput): Promise<GojoChatbotO
 
 const gojoChatbotPrompt = aiForChatbot.definePrompt({
   name: 'gojoChatbotPrompt',
-  model: 'googleai/gemini-2.5-flash-lite',
+  model: 'googleai/gemini-2.5-flash-lite-vision',
   input: {schema: GojoChatbotInputSchema},
   output: {schema: GojoChatbotOutputSchema},
   prompt: `

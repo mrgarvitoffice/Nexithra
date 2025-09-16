@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview Defines the primary Genkit flow for generating flashcards.
  * This flow takes a topic and creates a set of flashcards with terms and definitions.
@@ -37,7 +38,7 @@ export type GenerateFlashcardsOutput = z.infer<typeof GenerateFlashcardsOutputSc
 
 const generateFlashcardsPrompt = aiForQuizzes.definePrompt({
   name: 'generateFlashcardsPrompt',
-  model: 'googleai/gemini-2.5-flash-lite',
+  model: 'googleai/gemini-2.5-flash-lite-vision',
   input: {schema: GenerateFlashcardsInputSchema},
   output: {schema: GenerateFlashcardsOutputSchema},
   prompt: `You are an expert multilingual educator specializing in creating study materials.

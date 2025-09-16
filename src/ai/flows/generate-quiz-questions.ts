@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview Defines the primary Genkit flow for generating quiz questions.
  * This flow takes a topic, number of questions, and difficulty to create a quiz.
@@ -43,7 +44,7 @@ export type GenerateQuizQuestionsOutput = z.infer<typeof GenerateQuizQuestionsOu
 
 const generateQuizQuestionsPrompt = aiForQuizzes.definePrompt({
   name: 'generateQuizQuestionsPrompt',
-  model: 'googleai/gemini-2.5-flash-lite',
+  model: 'googleai/gemini-2.5-flash-lite-vision',
   input: {schema: GenerateQuizQuestionsInputSchema},
   output: {schema: GenerateQuizQuestionsOutputSchema},
   prompt: `You are an expert multilingual quiz designer.

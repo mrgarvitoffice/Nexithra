@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview Generates a text summary from provided content (text or image).
  * This flow is used by the Audio Factory feature to create a summary before client-side text-to-speech is applied.
@@ -58,7 +59,7 @@ Please provide your summary below.`,
 // This now correctly uses a model that supports vision.
 const imageSummaryPrompt = aiForNotes.definePrompt({
   name: 'generateSummaryFromImagePrompt',
-  model: 'googleai/gemini-2.5-flash-lite',
+  model: 'googleai/gemini-2.5-flash-lite-vision',
   input: { schema: z.object({ imageDataUri: z.string() }) },
   output: { schema: z.object({ summary: z.string() }) },
   prompt: `You are an expert at describing and summarizing images. Your task is to provide a clear, concise, and informative summary of the provided image. The summary should capture the main subjects, actions, and environment, and be easy to understand when read aloud.

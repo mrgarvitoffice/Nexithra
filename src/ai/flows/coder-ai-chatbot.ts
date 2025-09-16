@@ -63,7 +63,7 @@ export async function coderAiChatbot(input: CoderAiChatbotInput): Promise<CoderA
 
 const coderAiChatbotPrompt = aiForChatbot.definePrompt({
   name: 'coderAiChatbotPrompt',
-  model: 'googleai/gemini-2.5-flash-lite',
+  model: 'googleai/gemini-2.5-flash-lite-vision',
   input: {schema: ChatbotInputSchema},
   output: {schema: ChatbotOutputSchema},
   prompt: `

@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview Defines the primary Genkit flow for generating comprehensive study notes.
  * This flow creates well-structured, Markdown-formatted notes for a given topic.
@@ -29,7 +30,7 @@ export type GenerateStudyNotesOutput = z.infer<typeof GenerateStudyNotesOutputSc
 
 const generateStudyNotesPrompt = aiForNotes.definePrompt({
   name: 'generateStudyNotesPrompt',
-  model: 'googleai/gemini-2.5-flash-lite',
+  model: 'googleai/gemini-2.5-flash-lite-vision',
   input: { schema: GenerateStudyNotesInputSchema },
   output: { format: 'text' }, // Request raw Markdown text for higher reliability
   prompt: `You are a highly intelligent academic AI tutor. Your task is to generate top-quality, exam-focused study notes on any given topic. Your output MUST be a single, well-formatted Markdown string.
