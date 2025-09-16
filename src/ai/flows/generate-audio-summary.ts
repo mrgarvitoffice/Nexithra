@@ -12,9 +12,8 @@
 'use server';
 
 import { aiForNotes } from '@/ai/genkit';
-import { z } from 'zod';
+import { z, definePrompt, Part } from 'genkit';
 import type { GenerateAudioSummaryOutput } from '@/lib/types';
-import { definePrompt, Part } from 'genkit/ai';
 
 const GenerateAudioSummaryInputSchema = z.object({
   text: z.string().optional().describe("Text content to be summarized."),

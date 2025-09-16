@@ -15,8 +15,7 @@
 
 import {aiForChatbot} from '@/ai/genkit';
 import type { UserGoal } from '@/lib/types';
-import {z} from 'genkit';
-import { definePrompt, Part } from 'genkit/ai';
+import {z, definePrompt, Part} from 'genkit';
 
 const ChatbotInputSchema = z.object({
   message: z.string().describe('The user message to the chatbot.'),

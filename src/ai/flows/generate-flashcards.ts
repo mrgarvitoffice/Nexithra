@@ -12,8 +12,7 @@
 'use server';
 
 import {aiForQuizzes} from '@/ai/genkit';
-import {z} from 'zod';
-import { Part, definePrompt } from 'genkit/ai';
+import {z, definePrompt, Part} from 'genkit';
 
 const FlashcardSchema = z.object({
   term: z.string().describe('The key term, concept, or question for the flashcard front.'),

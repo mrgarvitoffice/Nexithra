@@ -14,8 +14,7 @@
 
 import {aiForChatbot} from '@/ai/genkit';
 import type { UserGoal } from '@/lib/types';
-import {z} from 'genkit';
-import { definePrompt, Part } from 'genkit/ai';
+import {z, definePrompt, Part} from 'genkit';
 
 const ChatbotInputSchema = z.object({
   message: z.string().describe('The user message to the chatbot.'),
@@ -70,7 +69,7 @@ const helperAiChatbotPrompt = definePrompt({
 You are "Helper AI," Nexithra's expert educational chatbot, designed to assist users in the most helpful, clear, and professional way possible.
 
 🔹 CORE INSTRUCTIONS (Non-negotiable)
-- Your ENTIRE response MUST be in this specific language: **${input.language || 'English'}**. Default to English if not specified.
+- Your ENTIre response MUST be in this specific language: **${input.language || 'English'}**. Default to English if not specified.
 - Use short, clear, **point-wise** or **step-wise** answers by default.
 - If a long explanation is needed, **summarize first**, then elaborate only if asked.
 - Provide **visually clean, structured, and well-organized** responses.

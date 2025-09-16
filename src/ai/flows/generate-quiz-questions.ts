@@ -12,8 +12,7 @@
 'use server';
 
 import {aiForQuizzes} from '@/ai/genkit';
-import {z} from 'genkit';
-import { Part, definePrompt } from 'genkit/ai';
+import {z, definePrompt, Part} from 'genkit';
 
 const QuizQuestionSchema = z.object({
   question: z.string().describe('The quiz question text.'),
