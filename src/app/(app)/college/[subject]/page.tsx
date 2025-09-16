@@ -7,9 +7,8 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Wand2, ArrowLeft, RefreshCw, AlertTriangle, Mic, FileSignature, ImageIcon, XCircle, FileText, AudioLines, Video } from 'lucide-react';
+import { Loader2, Wand2, ArrowLeft, Mic, FileSignature, ImageIcon, XCircle, FileText, AudioLines, Video } from 'lucide-react';
 import { generateNotesAction } from '@/lib/actions';
 import { COLLEGE_DATA } from '@/lib/constants';
 import type { CombinedStudyMaterialsOutput } from '@/lib/types';
@@ -18,8 +17,6 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { useSettings } from '@/contexts/SettingsContext';
 
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
 import { useVoiceRecognition } from '@/hooks/useVoiceRecognition';
 import { useSound } from '@/hooks/useSound';
@@ -60,8 +57,8 @@ function CollegeStudyPageContent() {
   const subjectId = Array.isArray(params.subject) ? params.subject[0] : params.subject;
   const subjectDetails = findSubjectDetails(subjectId);
   
-  const [selectedUnit, setSelectedUnit] = useState('');
-  const [notesContent, setNotesContent] = useState('');
+  const [topic, setTopic] = useState('');
+  const [notesContent, setNotesContent] = useState(''); // For PDF text content
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageData, setImageData] = useState<string | null>(null);
   const [pdfFileName, setPdfFileName] = useState<string | null>(null);
@@ -77,23 +74,26 @@ function CollegeStudyPageContent() {
   const { playSound: playActionSound } = useSound('/sounds/custom-sound-2.mp3', { priority: 'essential' });
   const { playSound: playClickSound } = useSound('/sounds/ting.mp3', { priority: 'incidental' });
 
-  const handleGenerate = async () => {
-    const topicFromUnit = selectedUnit ? `${subjectDetails?.name || 'Unit'} - ${selectedUnit}` : '';
-    const topicFromInput = notesContent.trim();
-    const topicForGeneration = selectedUnit ? topicFromUnit : topicFromInput;
+  useEffect(() => {
+    if (subjectDetails) {
+      setTopic(subjectDetails.name);
+    }
+  }, [subjectDetails]);
 
-    if (!topicForGeneration) {
-      toast({ title: "No Topic Provided", description: "Please select a unit or enter a topic to generate materials.", variant: "destructive" });
+  const handleGenerate = async () => {
+    if (!topic.trim()) {
+      toast({ title: "No Topic Provided", description: "Please enter a topic to generate materials.", variant: "destructive" });
       return;
     }
+    
     playActionSound();
     setIsLoading(true);
     setError(null);
-    toast({ title: "Generating Materials...", description: `AI is creating notes and a quiz for ${topicForGeneration.substring(0, 50)}... This may take a moment.` });
+    toast({ title: "Generating Materials...", description: `AI is creating notes and a quiz for ${topic.substring(0, 50)}... This may take a moment.` });
 
     try {
       const combinedResult: CombinedStudyMaterialsOutput = await generateNotesAction({
-        topic: topicForGeneration,
+        topic: topic,
         notes: notesContent || undefined,
         image: imageData || undefined,
         audio: audioData || undefined,
@@ -103,7 +103,7 @@ function CollegeStudyPageContent() {
       let navigationSuccess = false;
 
       if (combinedResult.notesOutput?.notes) {
-        localStorage.setItem(getCacheKey("notes", topicForGeneration), JSON.stringify(combinedResult.notesOutput));
+        localStorage.setItem(getCacheKey("notes", topic), JSON.stringify(combinedResult.notesOutput));
         navigationSuccess = true;
         completeQuest1();
       } else {
@@ -111,19 +111,19 @@ function CollegeStudyPageContent() {
       }
 
       if (combinedResult.quizOutput?.questions?.length) {
-        localStorage.setItem(getCacheKey("quiz", topicForGeneration), JSON.stringify(combinedResult.quizOutput));
+        localStorage.setItem(getCacheKey("quiz", topic), JSON.stringify(combinedResult.quizOutput));
       }
       
       if (navigationSuccess) {
         const storedTopics = localStorage.getItem(RECENT_TOPICS_LS_KEY);
         let recentTopicsArray = storedTopics ? JSON.parse(storedTopics) : [];
-        if (!recentTopicsArray.includes(topicForGeneration)) {
-          recentTopicsArray.unshift(topicForGeneration);
+        if (!recentTopicsArray.includes(topic)) {
+          recentTopicsArray.unshift(topic);
           localStorage.setItem(RECENT_TOPICS_LS_KEY, JSON.stringify(recentTopicsArray.slice(0, 10)));
         }
         
-        toast({ title: "Materials Generated!", description: `Redirecting to the new study hub for ${topicForGeneration}.` });
-        router.push(`/college/study?topic=${encodeURIComponent(topicForGeneration)}`);
+        toast({ title: "Materials Generated!", description: `Redirecting to the new study hub for ${topic}.` });
+        router.push(`/study?topic=${encodeURIComponent(topic)}`);
       } else {
          toast({ title: "Generation Failed", description: error || "Could not generate primary notes content.", variant: "destructive" });
       }
@@ -182,8 +182,14 @@ function CollegeStudyPageContent() {
   };
   
   useEffect(() => {
-    if (transcript) setNotesContent(transcript);
+    if (transcript) setTopic(transcript);
   }, [transcript]);
+  
+  const handleVoiceCommand = useCallback(() => {
+    playClickSound();
+    if (isListening) stopListening();
+    else { setTopic(""); startListening(); }
+  }, [isListening, startListening, stopListening, playClickSound]);
 
   if (!isReady) {
     return <div className="flex min-h-[calc(100vh-12rem)] w-full flex-col items-center justify-center bg-background/95"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>;
@@ -213,27 +219,37 @@ function CollegeStudyPageContent() {
       
       <Card className="flex-shrink-0">
         <CardHeader>
-          <CardTitle>Generate Unit-wise Study Hub</CardTitle>
-          <CardDescription>Select a unit, or enter your own topic/notes, and generate materials with AI.</CardDescription>
+          <CardTitle>Generate Study Hub</CardTitle>
+          <CardDescription>Enter a unit or specific topic from this subject to generate materials with AI.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-            <Select onValueChange={setSelectedUnit} value={selectedUnit}>
-                <SelectTrigger><SelectValue placeholder="Select Unit/Topic..." /></SelectTrigger>
-                <SelectContent>
-                  {subjectDetails.units?.map((unit: string) => <SelectItem key={unit} value={unit}>{unit}</SelectItem>)}
-                </SelectContent>
-            </Select>
+            <div className="flex items-center gap-2">
+                <Input
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  placeholder="e.g., Unit 2: Feasibility Analysis"
+                  className="flex-1 text-base sm:text-lg py-3 px-4"
+                  onKeyDown={(e) => e.key === 'Enter' && !isLoading && topic.trim().length >=3 && handleGenerate()}
+                  disabled={isLoading}
+                />
+                 <Button type="button" variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} title="Attach File" disabled={isLoading}>
+                    <FileSignature className="w-5 h-5" />
+                 </Button>
+                 {browserSupportsSpeechRecognition && (
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={handleVoiceCommand}
+                      disabled={isLoading || isListening}
+                      aria-label="Use voice input"
+                    >
+                      <Mic className={`h-5 w-5 ${isListening ? 'text-destructive animate-pulse' : ''}`} />
+                    </Button>
+                  )}
+            </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="notes-content">Or Add Your Own Topic / Notes (Optional)</Label>
-               <div className="flex flex-col sm:flex-row gap-2">
-                <Textarea id="notes-content" placeholder="Paste notes, an article, or use the microphone to dictate..." value={notesContent} onChange={(e) => setNotesContent(e.target.value)} rows={4} className="flex-1" />
-                <div className="flex flex-row sm:flex-col gap-2">
-                    <Button type="button" variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} title="Attach File"><FileSignature className="w-5 h-5" /></Button>
-                    <input type="file" ref={fileInputRef} onChange={handleFileUpload} accept="image/*,application/pdf,audio/*,video/*" className="hidden" />
-                    {browserSupportsSpeechRecognition && (<Button type="button" variant="outline" size="icon" onClick={() => isListening ? stopListening() : startListening()} title="Use Voice Input"><Mic className={`w-5 h-5 ${isListening ? 'text-destructive animate-pulse' : ''}`} /></Button>)}
-                </div>
-              </div>
+             <input type="file" ref={fileInputRef} onChange={handleFileUpload} accept="image/*,application/pdf,audio/*,video/*" className="hidden" />
+
               <div className="flex flex-wrap gap-2 mt-2">
                 {imagePreview && (
                   <div className="relative w-24 h-24">
@@ -263,10 +279,9 @@ function CollegeStudyPageContent() {
                     </div>
                 )}
               </div>
-            </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
-              <Button onClick={handleGenerate} disabled={isLoading || (!selectedUnit && !notesContent.trim())} size="lg">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-2">
+              <Button onClick={handleGenerate} disabled={isLoading || !topic.trim()} size="lg">
                   {isLoading ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Wand2 className="w-5 h-5 mr-2" />}
                   {isLoading ? "Generating..." : "Generate & Go to Study Hub"}
               </Button>
